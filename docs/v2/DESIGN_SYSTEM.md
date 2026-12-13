@@ -1,0 +1,10 @@
+# V2 design direction
+
+| Experience | Surfaces and hierarchy | Interaction |
+| --- | --- | --- |
+| Visitor · Architectural Editorial | Warm ivory `#F4F0E7`, ink `#25221F`, burnt orange `#C24B2C`. Asymmetric editorial layout for home, single-column mobile form with spacious labels, deliberate pass layout with strong scan area. | One clear primary action per view. Show form errors alongside fields and in a focusable summary. Put print and status beneath the pass instructions. |
+| Staff · Mission Control | Graphite `#151B24` with cobalt `#739CFF`. Use aligned operational metrics, high-contrast panels and state labels. Put scanner/manual entry first, place visit details and the permitted next action beside it on desktop and directly below on mobile. | Reserve emphasis for primary attendance action, conflicts and errors. Confirmation remains explicit. Maintain stable focus and prevent background scanning during confirmation. |
+
+Use Space Grotesk for headings, Manrope for interface text and IBM Plex Mono for verification strings, timestamps and metrics. Retain each font's license with self-hosted WOFF2 bundles after checking the exact files and license. Use suitable system fallbacks, including a Devanagari-capable fallback for Hindi. Limit weights and use `font-display: swap`. Extend both hosting allowlists and the deployment package to serve only intended font assets. No external font request is needed.
+
+Use consistent line icons, labels for icon-only controls and accessible palette pairs verified before shipping. Aim for WCAG 2.2 AA including 4.5:1 for normal text, 3:1 for large text and applicable non-text controls, unobscured focus, status text alongside color and usable touch targets. Announce scanner states without repeating animation frames. Honor reduced motion and make sound/vibration opt-in. Use a dark-on-white QR with intact quiet zone in both themes and a print layout with clear manual fallback. Evaluate layouts at 320–1440 px and with Hindi text expansion. Exclude decorative gradients and animations that interrupt the task.

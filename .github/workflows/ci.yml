@@ -1,0 +1,48 @@
+name: SmartVisit checks
+on: [push, pull_request]
+
+jobs:
+  integration:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.4'
+          extensions: pdo_mysql
+          coverage: none
+      - name: Start isolated MySQL
+        env:
+          DB_NAME: smartvisit_test
+        run: |
+          set -euo pipefail
+          export MYSQL_ROOT_PASSWORD=$(openssl rand -hex 24)
+          export MYSQL_PASSWORD=$(openssl rand -hex 24)
+          export MYSQL_USER=smartvisit_ci MYSQL_DATABASE="$DB_NAME"
+          echo "::add-mask::$MYSQL_ROOT_PASSWORD"
+          echo "::add-mask::$MYSQL_PASSWORD"
+          docker run -d --name smartvisit-ci -p 127.0.0.1:3306:3306 \
+            -e MYSQL_ROOT_PASSWORD -e MYSQL_PASSWORD -e MYSQL_USER -e MYSQL_DATABASE mysql:8.4
+          ready=0
+          for attempt in {1..60}; do
+            if docker exec smartvisit-ci sh -c 'MYSQL_PWD="$MYSQL_ROOT_PASSWORD" mysql --protocol=TCP -h 127.0.0.1 -uroot -e "SELECT 1"' >/dev/null 2>&1; then
+              ready=1
+              break
+            fi
+            sleep 2
+          done
+          test "$ready" = 1
+          sed -e 's/EXISTS smartvisit$/EXISTS smartvisit_test/' -e 's/^USE smartvisit;/USE smartvisit_test;/' database/schema.sql |
+            docker exec -i smartvisit-ci sh -c 'MYSQL_PWD="$MYSQL_ROOT_PASSWORD" mysql -uroot'
+          printf 'DB_HOST=127.0.0.1\nDB_NAME=%s\nDB_USER=%s\nDB_PASSWORD=%s\n' "$DB_NAME" "$MYSQL_USER" "$MYSQL_PASSWORD" >> "$GITHUB_ENV"
+      - name: Lint PHP and migrate
+        run: |
+          find . -name '*.php' -print0 | xargs -0 -n1 php -l
+          php scripts/migrate.php
+          php scripts/migrate.php
+          php scripts/check-db.php
+          php tests/time_test.php
+      - name: Run MySQL HTTP tests
+        run: |
+          python3 tests/auth_integration.py
+          python3 tests/operations_integration.py

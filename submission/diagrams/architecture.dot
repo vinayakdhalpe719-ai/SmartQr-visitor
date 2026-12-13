@@ -1,0 +1,14 @@
+digraph architecture {
+  graph [rankdir=LR, bgcolor="white", pad=.2, fontname="Helvetica", label="SmartVisit application boundary"];
+  node [shape=box, style="rounded,filled", fillcolor="#edf6f3", color="#087956", fontname="Helvetica"];
+  edge [fontname="Helvetica", color="#536378"];
+  browser [label="Visitor / staff browser\nHTML · CSS · vanilla JS"];
+  web [label="HTTPS Apache or\nallowlisted PHP router"];
+  php [label="PHP routes\nvalidation · sessions · role checks"];
+  mysql [label="Private MySQL\nPDO prepared statements"];
+  qr [label="Local browser QR tools\nimage generation / camera decoding"];
+  browser -> web [label="GET / POST"];
+  web -> php;
+  php -> mysql [label="read / transaction"];
+  browser -> qr;
+}

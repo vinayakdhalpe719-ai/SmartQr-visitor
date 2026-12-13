@@ -1,0 +1,16 @@
+digraph use_cases {
+  graph [rankdir=LR,bgcolor=white,pad=.2,fontname="Helvetica",label="Use cases and roles"];
+  node [shape=box,style=filled,fillcolor="#edf6f3",color="#087956",fontname="Helvetica"];
+  edge [color="#536378"];
+  visitor -> register;
+  visitor -> print_pass;
+  guard -> register;
+  guard -> verify;
+  guard -> approve;
+  guard -> arrival_departure;
+  administrator -> verify;
+  administrator -> arrival_departure;
+  administrator -> reports;
+  administrator -> manage_staff;
+  administrator -> audit;
+}

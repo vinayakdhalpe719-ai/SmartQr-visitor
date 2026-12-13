@@ -1,0 +1,17 @@
+<?php
+declare(strict_types=1);
+
+// Copy as config/local.php on the host. Never upload or commit the filled copy elsewhere.
+return [
+    'DB_HOST' => 'YOUR_PANEL_MYSQL_HOSTNAME',
+    'DB_NAME' => 'YOUR_FULL_PANEL_DATABASE_NAME',
+    'DB_USER' => 'YOUR_PANEL_MYSQL_USERNAME',
+    'DB_PASSWORD' => '',
+    'APP_BASE_URL' => 'https://smartvisit-p11.rf.gd',
+    'APP_REQUIRE_HTTPS' => '1',
+    'AUTH_COOKIE_SECURE' => '1',
+    'AUTH_MFA_REQUIRED' => '0', // Set to 1 after isolated enrollment and recovery testing.
+    'AUTH_MFA_KEY' => '', // Generate a private, independent 64-hex-character key.
+    'APP_PASS_CODE_KEY' => '',
+    'APP_REAL_VISITOR_INTAKE' => '0',
+];

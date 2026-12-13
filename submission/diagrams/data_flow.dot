@@ -1,0 +1,14 @@
+digraph data_flow {
+  graph [rankdir=LR,bgcolor=white,pad=.2,fontname="Helvetica",label="Level 1 data flow"];
+  node [shape=box,style="rounded,filled",fillcolor="#edf6f3",color="#087956",fontname="Helvetica"];
+  edge [fontname="Helvetica",color="#536378"];
+  visitor -> registration [label="minimal contact and visit"];
+  registration -> visits [label="pending record / digest"];
+  registration -> visitor [label="reference and code"];
+  staff -> verification [label="pass and confirmation"];
+  verification -> visits [label="query / status update"];
+  verification -> audit [label="activity"];
+  administrator -> reporting [label="filters"];
+  visits -> reporting [label="read"];
+  reporting -> administrator [label="summary / CSV"];
+}

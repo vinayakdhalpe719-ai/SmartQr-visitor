@@ -1,0 +1,19 @@
+@font-face {
+    font-family: "Space Grotesk";
+    src: url("../fonts/space-grotesk.woff2") format("woff2");
+    font-weight: 400 700;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: Manrope;
+    src: url("../fonts/manrope.woff2") format("woff2");
+    font-weight: 400 700;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: "IBM Plex Mono";
+    src: url("../fonts/ibm-plex-mono.woff2") format("woff2");
+    font-display: swap;
+}

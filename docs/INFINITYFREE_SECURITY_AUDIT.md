@@ -1,0 +1,27 @@
+# SmartVisit P11 shared-hosting security audit
+
+## Scope and limits
+
+Reviewed repository checkpoint `ec927fd` and the hardening changes in this workspace. The supplied Search Console report named “Deceptive pages” and supplied no sample URLs. The workspace egress proxy denied the HTTPS connection to the live domain, the InfinityFree support site, and Google's support page. No live page, hosted file, third-party injection, DNS redirect, hosting log, certificate, or Search Console state was verified. The cause of the warning remains undetermined. Deployment steps are an account-specific checklist, tested on Apache 2.4 locally where noted.
+
+## Findings and fixes
+
+| Area | Repository observation | Change or evidence |
+| --- | --- | --- |
+| Presentation and collection | The landing page described a generic operational service and allowed real visitor email. Staff sign-in lacked prominent instructions about dedicated demo accounts. | Landing, privacy, registration and sign-in now identify the academic demonstration. Visitors are prompted for fictional details. Optional repeat-visit addresses are limited on the server to reserved example domains. Names and free-text fields still require operator guidance. |
+| External code and redirects | Reviewed PHP form targets, redirect targets, browser source and checked-in runtime assets. Application forms post to same-origin handlers. Redirects are relative. No unrecognized remote script, injected iframe, or external form receiver was identified in the reviewed application. Entrance QR intentionally uses the configured public URL. | Apache-served PHP now emits a Content Security Policy with same-origin form and script rules, no referrer, nosniff and a camera policy. The hosting provider's responses were outside scope. |
+| Apache and diagnostics | The PHP development router's rules did not apply when Apache served entry points directly. The full server template included the health route. | Shared-hosting `.htaccess` is an explicit allowlist with no user-agent conditions. Blocks diagnostics, config, source directories, environment files and unexpected entry points. Dedicated server template no longer exposes health.php. The hardened runtime ZIP omits diagnostic files. |
+| Secrets | No tracked private config, environment secret file, or private key was identified. A search of the 101 tracked baseline files found no matches for the workspace's current database passwords. | PHP can load an ignored host-local config if process variables are unavailable. Tested Apache denial for that path. The template has an empty password. Never assume hosted files or GitHub's access logs match these findings. |
+| QR and state changes | Scanner HTML reflected private pass codes. Its checkout path could accept an expired or revoked code for an already checked-in visit. | Submit a short-lived single-use confirmation tied to the staff session and action. The server stores a digest for this confirmation and rechecks expiry/revocation under the existing row lock for both QR transitions. Invalidated passes expose no visit details. Authorized staff may still separately check out from the protected detail page. Visitor pass secrets are in URL fragments and do not travel in ordinary pass-page requests, although the registration response and the browser necessarily handle them. |
+| Login and authorization | Password hashes, native prepared PDO statements, server role checks, CSRF, persistent throttling, session rotation, and idle timeout were present. | Retained protections and verified regressions. Runtime can reject plaintext HTTP and accepts HTTPS only from server variables, ignoring client forwarding headers. A trusted local TLS request returned the expected CSP and a Secure, HttpOnly, SameSite=Lax session cookie. |
+| Unicode and database | Fresh schema selected a MySQL-specific collation and Unicode visitor search could fail when also comparing an ASCII reference. | Portable utf8mb4 baseline for fresh imports, code-point-aware validation and search, and explicit Unicode conversion of the reference search. No destructive migration on existing databases. |
+| Dependencies | Browser includes local qrcode-generator 2.0.4 and jsQR 1.4.0. Each checked-in JavaScript distribution matched its retained versioned tarball byte-for-byte. | No runtime external dependency fetch. This comparison is provenance evidence, not a current advisory scan. |
+
+## Tests
+
+- PHP lint, JavaScript syntax and Git whitespace checks passed.
+- MySQL 8.4 isolated database migrated successfully. `python3 tests/auth_integration.py` and `SMARTVISIT_BROWSER=1 python3 tests/operations_integration.py` passed. The operations suite checked contact-domain rejection, UTF-8 including supplementary characters, QR non-reflection, invalidated and replayed confirmations, and the complete visit workflow. It also ran 70 Chromium layout checks and decoded both QR formats.
+- Local PHP 8.4/Apache 2.4 with the shared-hosting rules returned 200 for public forms and an asset, 303 for unauthenticated visitor details, and 403 for secrets, internal files and diagnostics. With HTTPS required, spoofing a forwarded header still returned 403 on HTTP. A separate locally trusted TLS check returned HTTP 200 and the expected cookie flags.
+- InfinityFree itself, physical camera hardware and the Google review outcome were not tested. Use the deployment checklist before requesting review.
+
+[Deployment checklist](../deploy/INFINITYFREE.md) · [Search Console review draft](SEARCH_CONSOLE_REVIEW.md)

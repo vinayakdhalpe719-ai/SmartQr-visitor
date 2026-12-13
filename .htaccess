@@ -1,0 +1,12 @@
+# Shared-host deployment. Keep this in the site's document root.
+DirectoryIndex index.php
+RewriteEngine On
+RewriteRule ^(?:\.well-known/acme-challenge/[A-Za-z0-9_-]+)$ - [L]
+RewriteRule (^|/)\. - [F,L]
+RewriteRule ^(?:config|includes|database|deploy|docs|scripts|submission|tests)(?:/|$) - [F,L,NC]
+RewriteRule ^(?:health|router|phpinfo|info|test|dbtest|debug|diagnostic)\.php(?:/|$) - [F,L,NC]
+RewriteRule ^(?:index|register|pass|privacy|staff-access|kiosk|invitation)\.php$ - [L]
+RewriteRule ^admin/(?:register|login|logout|dashboard|visitors|scanner|reports|accounts|activity|visit|entrance|organization|departments|profile|visitor-operations|overdue)\.php$ - [L]
+RewriteRule ^assets/(?:fonts/(?:space-grotesk|manrope|ibm-plex-mono)\.woff2|css/[A-Za-z0-9.-]+\.css|js/(?:vendor/)?[A-Za-z0-9.-]+\.js|img/[A-Za-z0-9.-]+\.(?:svg|png|webp))$ - [L]
+RewriteRule ^$ index.php [L]
+RewriteRule ^ - [F,L]

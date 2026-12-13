@@ -1,0 +1,13 @@
+digraph database {
+  graph [rankdir=LR, bgcolor="white", pad=.2, fontname="Helvetica", label="Core entity relationships"];
+  node [shape=record, style=filled, fillcolor="#edf6f3", color="#087956", fontname="Helvetica"];
+  edge [fontname="Helvetica", color="#536378"];
+  visitors [label="{visitors|PK id|unique nullable email|name / organization}"];
+  visits [label="{visits|PK id|FK visitor_id|reference and token hash|status / timestamps}"];
+  admins [label="{admins|PK id|unique email|hash / role / active}"];
+  logs [label="{activity_logs|PK id|FK admin_id|FK visit_id|action / timestamp}"];
+  rate [label="{login_rate_limits|PK client_key|attempts / expiry}"];
+  visitors -> visits [label="1 to many"];
+  visits -> logs [label="1 to many"];
+  admins -> logs [label="1 to many"];
+}

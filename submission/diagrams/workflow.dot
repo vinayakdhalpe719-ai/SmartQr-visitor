@@ -1,0 +1,11 @@
+digraph workflow {
+  graph [rankdir=LR,bgcolor=white,pad=.2,fontname="Helvetica",label="Visit state workflow"];
+  node [shape=box,style="rounded,filled",fillcolor="#edf6f3",color="#087956",fontname="Helvetica"];
+  edge [fontname="Helvetica",color="#536378"];
+  register -> pending;
+  pending -> pending [label="approve"];
+  pending -> checked_in [label="approved + valid pass"];
+  checked_in -> checked_out [label="staff confirms"];
+  pending -> rejected [label="staff rejects"];
+  pending -> cancelled [label="staff cancels"];
+}
